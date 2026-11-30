@@ -3,17 +3,25 @@ package guru.springframework.springfspetclinic.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import guru.springframework.springfspetclinic.util.PropertyComparator;
 import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.util.*;
 
+@Setter
+@Getter
 @Entity
+@NoArgsConstructor
+@SuperBuilder
 @Table(name = "vets")
 public class Vet extends Person {
 
+    @Getter(AccessLevel.NONE)
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "vet_specialties",
             joinColumns = @JoinColumn(name = "vet_id"),
             inverseJoinColumns = @JoinColumn(name = "specialty_id"))
+    @Builder.Default
     private Set<Speciality> specialties = new HashSet<>();
 
     @JsonIgnore
@@ -33,10 +41,6 @@ public class Vet extends Person {
         List<Speciality> sortedSpecialties = new ArrayList<>(getSpecialtiesInternal());
         PropertyComparator.sort(sortedSpecialties);
         return Collections.unmodifiableList(sortedSpecialties);
-    }
-
-    public void setSpecialties(Set<Speciality> specialties) {
-        this.specialties = specialties;
     }
 
     public void addSpecialty(Speciality specialty) {
